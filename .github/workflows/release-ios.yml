@@ -35,12 +35,12 @@ on:
         default: false
         type: boolean
       runner:
-        description: "macOS runner 标签（默认主架构 macos-26；容量紧张时可临时切 macos-26-intel）"
+        description: "macOS runner 标签（默认主架构 macos-26；容量紧张时可临时切 macos-15-intel）"
         type: choice
         default: macos-26
         options:
           - macos-26
-          - macos-26-intel
+          - macos-15-intel
 
 permissions:
   contents: read

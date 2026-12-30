@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       runner:
-        description: "覆盖 macOS runner 标签（留空 = macos-26-intel；可填 macos-26）"
+        description: "覆盖 macOS runner 标签（留空 = macos-15-intel；可填 macos-26 / macos-26-intel）"
         required: false
         type: string
         default: ""
@@ -38,9 +38,9 @@ jobs:
     # 协议层**真 socket** 联调：假 SLP / RCON 服务端起在本机，跑 LiveProbeSmokeTests。
     # 假字节流单测抓不到 "TCP 分段 / 多字节 VarInt / 超时" 这类真实路径问题
     # （历史上 VarInt 左移溢出就是靠真 socket 才暴露的）。
-    # 日常 PR/push：标准 Intel 池（独立于紧缺的 arm64 池）；schedule 强制回主架构 arm64。
-    # 详见 docs/ci-runners.md。
-    runs-on: ${{ github.event_name == 'schedule' && 'macos-26' || (inputs.runner || 'macos-26-intel') }}
+    # 日常 PR/push：标准 Intel 池 macos-15-intel（独立于紧缺的 arm64 池，且避开
+    # macos-26-intel 当前已知的偶发挂死；见 docs/ci-runners.md）；schedule 强制回主架构 arm64。
+    runs-on: ${{ github.event_name == 'schedule' && 'macos-26' || (inputs.runner || 'macos-15-intel') }}
     needs: split
     timeout-minutes: 30
     steps:
@@ -103,7 +103,7 @@ jobs:
   dependency-drift:
     # Independent main-branch probe: the required build below always tests the lockfile.
     if: github.event_name != 'pull_request'
-    runs-on: ${{ github.event_name == 'schedule' && 'macos-26' || (inputs.runner || 'macos-26-intel') }}
+    runs-on: ${{ github.event_name == 'schedule' && 'macos-26' || (inputs.runner || 'macos-15-intel') }}
     needs: split
     timeout-minutes: 40
     steps:
@@ -130,9 +130,9 @@ jobs:
     # 历史坑：这里曾经指向 `testProviderAddButtonsAppearBesideHeaders`，
     # 该用例在 #139 被删掉 → xcodebuild 跑 0 个用例仍 `exit 0`，**绿灯但什么都没测**，
     # 还白花 13 分钟（冷构建 9 分钟）。现在由 `run-ios-ui-tests.sh` 断言"实际执行 ≥1 个"。
-    runs-on: ${{ github.event_name == 'schedule' && 'macos-26' || (inputs.runner || 'macos-26-intel') }}
+    runs-on: ${{ github.event_name == 'schedule' && 'macos-26' || (inputs.runner || 'macos-15-intel') }}
     needs: split
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
       - name: Select Xcode 26.3
@@ -150,9 +150,11 @@ jobs:
           path: |
             ~/Library/Caches/org.swift.swiftpm
             ~/Library/Developer/Xcode/DerivedData
-          key: xcode-ios-${{ hashFiles('OrzMC.xcodeproj/project.pbxproj', '**/Package.resolved') }}
+          # key 必须带 runner.arch：日常 Intel 与夜间 arm64 各用各的 DerivedData/ModuleCache，
+          # 否则跨架构恢复会命中旧产物（clang module cache 直接失效）并白花冷构建时间。
+          key: xcode-ios-${{ runner.arch }}-${{ hashFiles('OrzMC.xcodeproj/project.pbxproj', '**/Package.resolved') }}
           restore-keys: |
-            xcode-ios-
+            xcode-ios-${{ runner.arch }}-
       # 缓存里的 clang 模块缓存会"记住"构建时的 SDK mtime。runner 镜像升级 Xcode 后，
       # 这些 .pcm 立刻失效并升级成硬失败：
       #   `file '…/AvailabilityVersions.h' has been modified since the module file … was built: mtime changed`
@@ -178,9 +180,9 @@ jobs:
   build:
     # 只用标准 GitHub-hosted runner；勿改 `-large`/`-xlarge`（larger runner，即使 public 也计费）。
     # 日常 PR/push 用标准 Intel 池；schedule 用主架构 macos-26 跑完整回归（见 docs/ci-runners.md）。
-    runs-on: ${{ github.event_name == 'schedule' && 'macos-26' || (inputs.runner || 'macos-26-intel') }}
+    runs-on: ${{ github.event_name == 'schedule' && 'macos-26' || (inputs.runner || 'macos-15-intel') }}
     needs: split
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -210,9 +212,10 @@ jobs:
           path: |
             ~/Library/Caches/org.swift.swiftpm
             ~/Library/Developer/Xcode/DerivedData
-          key: xcode-${{ matrix.cache_key }}-${{ hashFiles('OrzMC.xcodeproj/project.pbxproj', '**/Package.resolved') }}
+          # 同上：缓存按 runner.arch 隔离，避免 Intel PR 与 arm64 夜间回归互相覆盖/失效。
+          key: xcode-${{ matrix.cache_key }}-${{ runner.arch }}-${{ hashFiles('OrzMC.xcodeproj/project.pbxproj', '**/Package.resolved') }}
           restore-keys: |
-            xcode-${{ matrix.cache_key }}-
+            xcode-${{ matrix.cache_key }}-${{ runner.arch }}-
       # 缓存里的 clang 模块缓存会"记住"构建时的 SDK mtime。runner 镜像升级 Xcode 后，
       # 这些 .pcm 立刻失效并升级成硬失败：
       #   `file '…/AvailabilityVersions.h' has been modified since the module file … was built: mtime changed`

@@ -66,9 +66,9 @@ git switch main && git pull --ff-only
 | `dependency-drift` | main 上解析最新依赖并构建（非 PR 阻断） | 依赖漂移 |
 | `schedule`（每日 18:17 UTC） | 同一套 CI 强制在 `macos-26`（arm64）完整重跑 | 主架构原生回归 |
 
-**Runner 选择**：日常 PR/push 的 macOS job 跑标准 Intel 池 `macos-26-intel`；主架构 arm64
+**Runner 选择**：日常 PR/push 的 macOS job 跑标准 Intel 池 `macos-15-intel`（避开 `macos-26-intel` 当前已知的偶发挂死，详见 ci-runners.md）；主架构 arm64
 由每日 schedule 完整回归保留；`release-app` / `release-ios` 默认 `macos-26`，可手动切
-`macos-26-intel`。完整依据、最小工具链要求与回退见 [`ci-runners.md`](ci-runners.md)。
+`macos-15-intel`。完整依据、最小工具链要求与回退见 [`ci-runners.md`](ci-runners.md)。
 
 ⚠️ CI 里**不要**调父仓库的 `scripts/swift-check.sh`（那是 OrzMC 父仓库的脚本，本仓库没有）。
 本地等价命令就是 `./scripts/dev/check.sh`。
