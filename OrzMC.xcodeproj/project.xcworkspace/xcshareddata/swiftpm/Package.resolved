@@ -33,7 +33,7 @@
       "kind": "remoteSourceControl",
       "location": "https://github.com/OrzMC/ExarotonAPI.git",
       "state": {
-        "revision": "bd965265ed4309b363249b8d87e1b58c7c49863d",
+        "revision": "13f25897272ceacfe395e4eacc2e4c442d90f1f7",
         "version": "0.0.10"
       }
     },
@@ -42,7 +42,7 @@
       "kind": "remoteSourceControl",
       "location": "https://github.com/OrzMC/MCSManagerAPI.git",
       "state": {
-        "revision": "061866fd4ccd524fc9966e432f46b39a8c71ee2d",
+        "revision": "54312ddb2aa3beb7c85804d82b50d8da26cb450f",
         "version": "0.5.0"
       }
     },
@@ -52,7 +52,7 @@
       "location": "https://github.com/OrzMC/MojangAPI.git",
       "state": {
         "branch": "main",
-        "revision": "c5a0eadb4e83f4f5b31d7b3fe639907949c53f62"
+        "revision": "f196bc0d36dac31592bed7871631427f926c588c"
       }
     },
     {
@@ -79,7 +79,7 @@
       "location": "https://github.com/OrzMC/OrzMCKit.git",
       "state": {
         "branch": "main",
-        "revision": "5935087468e936ec51431f9e140944f3d7d36249"
+        "revision": "09424305e5c359d5379a892c949856f683bf7ed7"
       }
     },
     {
@@ -88,7 +88,7 @@
       "location": "https://github.com/OrzGeeker/OrzSwiftKit.git",
       "state": {
         "branch": "main",
-        "revision": "71193475ef2fdc40b0ea8f82fccb3886ec0c5643"
+        "revision": "aabcd0feac085b1f09db9f367c84f5aa364bcc7c"
       }
     },
     {
