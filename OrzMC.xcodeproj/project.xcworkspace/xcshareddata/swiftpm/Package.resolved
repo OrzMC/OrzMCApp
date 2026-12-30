@@ -52,7 +52,7 @@
       "location": "https://github.com/OrzMC/MojangAPI.git",
       "state": {
         "branch": "main",
-        "revision": "f196bc0d36dac31592bed7871631427f926c588c"
+        "revision": "1eab66a69d63bc29d1ab54c732fecf94d64c4e79"
       }
     },
     {
@@ -69,7 +69,7 @@
       "kind": "remoteSourceControl",
       "location": "https://github.com/OrzGeeker/OrzAppUpdater.git",
       "state": {
-        "revision": "b23e0c414d788460e0b30f12727d3f019c7f8d45",
+        "revision": "54afcbbac6af207247664dcbcd6ddc8847f4d9ad",
         "version": "0.0.3"
       }
     },
