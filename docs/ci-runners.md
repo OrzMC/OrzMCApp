@@ -11,7 +11,9 @@
   同一套完整 CI 在 `macos-26`（arm64）上重跑；`workflow_dispatch` 也可手动指定
   `runner: macos-26`。
 - **`intel` job 保持在 `macos-26`**：它的职责是「在 arm64 上交叉编译 `x86_64`」；改到 Intel 上
-  native 编译就失去交叉编译切片验证意义。它仍只在 main / 夜间 / PR 带 `intel` label 时跑。
+  native 编译就失去交叉编译切片验证意义。它只在每日 schedule / `workflow_dispatch` / PR 带
+  `intel` label 时跑（不再随每次 main push 自动跑，避免合并 main 时又被 arm64 队列卡住；
+  日常 x86_64 切片已由 `macos-15-intel` 原生构建覆盖）。
 - **签名/发布**：`release-app.yml` 默认固定主架构 `macos-26`，新增 `runner` 输入可在容量紧张时
   临时切 `macos-15-intel`；新增 universal 断言（必须同时含 `arm64` + `x86_64`，防止换 runner
   后产物丢切片）。`release-ios.yml` 同样增加 `runner` 覆盖输入，默认 `macos-26`。
@@ -82,7 +84,7 @@
 | `ci.yml` → `build (macOS)` / `build (iOS Simulator)` | 同上 | 日常 `macos-15-intel`；schedule `macos-26` | 日常独立 Intel 池不排队；夜间在 arm64 上完整重跑两平台构建与单测 |
 | `ci.yml` → `ui-smoke` | 同上 | 日常 `macos-15-intel`；schedule `macos-26` | 模拟器 UI 冒烟；夜间保留主架构原生模拟器回归 |
 | `ci.yml` → `dependency-drift` | push main / schedule / dispatch | 日常 `macos-15-intel`；schedule `macos-26` | 依赖解析漂移检查，非 PR 阻断 |
-| `ci.yml` → `intel` | main / schedule / PR 带 `intel` label | `macos-26`（始终 arm64） | 验证 arm64 上交叉编译 `x86_64` 切片 |
+| `ci.yml` → `intel` | schedule / dispatch / PR 带 `intel` label | `macos-26`（始终 arm64） | 验证 arm64 上交叉编译 `x86_64` 切片（不随 main push 抢占 arm64） |
 | `release-app.yml` → `app` | `workflow_dispatch` | 默认 `macos-26`，可选 `macos-15-intel` | 签名/公证默认主架构产物一致；容量紧张时人工切换，产物强制 universal 断言 |
 | `release-ios.yml` → `archive` | `workflow_dispatch` | 默认 `macos-26`，可选 `macos-15-intel` | 归档默认主架构；可手动切换 |
 | `publish-docs.yml` → `docs` | main §DocC push / `workflow_dispatch` | `macos-26` | 非日常门禁，不抢占日常资源；固定主架构版本标签 |

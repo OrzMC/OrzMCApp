@@ -62,11 +62,15 @@ jobs:
     # **PR 上默认不跑**（2026-10-26 成本复盘）：它要装 Rosetta + 交叉编译，约 4 分钟，
     # 但和 `build` 并行、不拖慢 PR 反馈；收益只在"改了架构相关代码"时才体现。
     # 需要时给 PR 打 `intel` label，或直接在 main / 发版前跑。
-    if: |
-      github.event_name != 'pull_request' ||
-      contains(github.event.pull_request.labels.*.name, 'intel')
     # 这条 job 的意义就是「在 arm64 上交叉编译 x86_64」：始终留在 macos-26，
     # 不要改到 Intel（在 Intel 上 native 编译证明不了交叉编译切片）。
+    # 只在日程/手动/PR 带 intel label 时跑：日常 PR/main push 的 x86_64 镜像已由
+    # macos-15-intel 原生构建覆盖，不要在每次合并 main 时再排一台紧缺的 arm64 runner。
+    if: |
+      github.event_name == 'schedule' ||
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' &&
+       contains(github.event.pull_request.labels.*.name, 'intel'))
     runs-on: macos-26
     needs: split
     timeout-minutes: 45
