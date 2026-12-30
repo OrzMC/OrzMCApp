@@ -1,6 +1,6 @@
 # OrzMCApp 文档索引
 
-> **状态**：生效中｜**最后更新**：2026-11-09
+> **状态**：生效中｜**最后更新**：2026-12-29
 > 这里只放**现行**文档。一次性交接 / 复盘 / 截图清单在 PR 合并后删除（历史在 `git log`），
 > 相关知识并入下面对应的现行文档。新增文档：头部写「状态 / 最后更新」，并在本表登记。
 
@@ -44,6 +44,7 @@
 | 文档 | 说明 |
 |---|---|
 | [`iteration-flow.md`](iteration-flow.md) | 迭代流程：本地门禁、CI job、界面验收、真机 UI 测试 |
+| [`ci-runners.md`](ci-runners.md) | CI macOS runner 策略：日常 Intel 池 + 夜间 arm64 完整回归、发布/签名覆盖输入、证据与回退 |
 | [`ios-self-hosted.md`](ios-self-hosted.md) | iOS 自建服务器（RCON）最小闭环 |
 | [`ios-release.md`](ios-release.md) | iOS 归档、TestFlight、真机开发签名装包 |
 | [`doc-publishing.md`](doc-publishing.md) | DocC → GitHub Pages 的发布流程（根路径直达、为什么不用缓存） |

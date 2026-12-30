@@ -61,6 +61,14 @@ git switch main && git pull --ff-only
 | `protocol-live` | 起本地假 SLP / RCON 服务端，跑 `LiveProbeSmokeTests` | 协议实现回归（TCP 分段、VarInt、超时） |
 | `build (macOS)` | `swift test` + `xcodebuild test -only-testing:OrzMCTests` + macOS 构建 | 编译错误 / 单测 / 应用层测试 |
 | `build (iOS)` | iOS 模拟器构建 | 平台分层漏网、iOS 专属 API 误用 |
+| `ui-smoke` | 模拟器 UI 冒烟（代表性用例） | 远程托管/控制台 UI 回归 |
+| `intel` | arm64 上交叉编译 `x86_64` 切片（main / 夜间 / PR 带 `intel` label） | Intel 切片被 arm64-only 写法破坏 |
+| `dependency-drift` | main 上解析最新依赖并构建（非 PR 阻断） | 依赖漂移 |
+| `schedule`（每日 18:17 UTC） | 同一套 CI 强制在 `macos-26`（arm64）完整重跑 | 主架构原生回归 |
+
+**Runner 选择**：日常 PR/push 的 macOS job 跑标准 Intel 池 `macos-26-intel`；主架构 arm64
+由每日 schedule 完整回归保留；`release-app` / `release-ios` 默认 `macos-26`，可手动切
+`macos-26-intel`。完整依据、最小工具链要求与回退见 [`ci-runners.md`](ci-runners.md)。
 
 ⚠️ CI 里**不要**调父仓库的 `scripts/swift-check.sh`（那是 OrzMC 父仓库的脚本，本仓库没有）。
 本地等价命令就是 `./scripts/dev/check.sh`。
