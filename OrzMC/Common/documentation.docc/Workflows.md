@@ -47,7 +47,7 @@ Release App：
 - 在 Actions 运行 Release App。
 - 要求 Secrets 已配置；workflow 会调用 `scripts/release-macos.sh`。
 - 脚本会生成 Sparkle ZIP、签名 DMG、`appcast.xml`，并创建或复用同版本 tag 的 Release。
-- CI 固定使用原生 Apple Silicon `macos-26`，并显式选择与 runner 系统版本更匹配的 Xcode 26.3；当前策略继续使用 CI 产物分发，发布后需要记录本机 `codesign` / `spctl` 复验结果。
+- 日常 CI 的 macOS job 使用标准 Intel 池 `macos-15-intel`（减少 arm64 容量排队，并避开 `macos-26-intel` 已知挂死），每日 schedule 在原生 Apple Silicon `macos-26` 完整重跑同一套回归；发布工作流默认主架构 `macos-26`，可通过 `runner` 输入临时切 `macos-15-intel`（产物强制 universal 断言）。两者均显式选择 Xcode 26.3；详见 `docs/ci-runners.md`。发布后仍需记录本机 `codesign` / `spctl` 复验结果。
 - 已知 macOS 26.4.1 本机严格验签可能报告 `Authority=(unavailable)` / `arm64 invalid signature`；如果实际用户安装失败，应切回本机或 self-hosted runner 发布。
 - 发布脚本会校验 `Info.plist entries=` 与 Developer ID 证书链嵌入情况；发布后仍需下载公开 ZIP/DMG 到本机复验。
 - workflow 最后会提交 `products/appcast.xml`，保持现有 Sparkle 更新源地址可用。

@@ -34,6 +34,13 @@ on:
         required: true
         default: false
         type: boolean
+      runner:
+        description: "macOS runner 标签（默认主架构 macos-26；容量紧张时可临时切 macos-15-intel）"
+        type: choice
+        default: macos-26
+        options:
+          - macos-26
+          - macos-15-intel
 
 permissions:
   contents: read
@@ -43,7 +50,8 @@ env:
 
 jobs:
   archive:
-    runs-on: macos-26
+    # 默认主架构稳定标签；手动发布可在容量紧张时临时切 Intel。
+    runs-on: ${{ inputs.runner || 'macos-26' }}
 
     env:
       # 分发签名（可选）：三个都配齐时脚本自动走 manual signing。

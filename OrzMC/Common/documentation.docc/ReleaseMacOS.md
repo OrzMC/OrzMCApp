@@ -108,7 +108,7 @@ Actions 先使用 Xcode 的 Developer ID archive/export 路径完成导出，然
 
 CI 会把 `DEVELOPER_ID_KEYCHAIN` 指向导入 Developer ID 证书的临时 keychain。脚本侧重签会把该 keychain 显式传给 `codesign --keychain`，避免 runner 上存在多个 keychain 或同名证书时解析到不完整的签名身份。
 
-Release workflow 固定使用原生 Apple Silicon `macos-26` runner，并显式选择 `/Applications/Xcode_26.3.app`。当前分发策略继续使用 GitHub hosted CI 产物作为正式 ZIP、DMG 与 Sparkle appcast 来源。
+Release workflow 默认使用原生 Apple Silicon `macos-26` runner，并显式选择 `/Applications/Xcode_26.3.app`；容量紧张时可在手动触发时用 `runner` 输入临时切 `macos-15-intel`，工作流会用 `lipo` 断言导出产物仍同时包含 `arm64` 与 `x86_64`。当前分发策略继续使用 GitHub hosted CI 产物作为正式 ZIP、DMG 与 Sparkle appcast 来源。详见 `docs/ci-runners.md`。
 
 需要注意：该 runner 产物在本机 macOS 26.4.1 严格复验时曾出现 `Authority=(unavailable)`、`Info.plist=not bound`、`arm64 invalid signature`。出于自动化分发需求，当前仍保留 CI 发布链路；每次 CI 发布后仍需下载公开 ZIP/DMG 做基础复验：校验 sha256、执行 `hdiutil verify`、确认 `lipo -archs` 包含 `x86_64 arm64`，并记录 `codesign` / `spctl` 结果。如果用户侧反馈 Gatekeeper 无法打开，再切回本机或 self-hosted macOS 26.4.1 发布。
 
